@@ -41,41 +41,25 @@ test('Invalid login', async ({ page }) => {
 
 });
 
-test('Child window handling', async ({ browser }) => {
+test('@Child windows hadl', async ({browser})=>
+{
+    const context = await browser.newContext();
+    const page =  await context.newPage();
+    const userName = page.locator('#username');
+    await page.goto("https://rahulshettyacademy.com/loginpagePractise/");
+    const documentLink = page.locator("[href*='documents-request']");
 
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
+    const [newPage]=await Promise.all(
+  [
+      context.waitForEvent('page'),//listen for any new page pending,rejected,fulfilled
+      documentLink.click(),
 
-  const blinkingLink = page.locator("[href*='documents-request']");
-
-  const [nPage] = await Promise.all
-  ([
-  context.waitForEvent('page'), //waiting if the new page is available, no await so it will run at the same time 
-  blinkingLink.click(), // will open new link
-  ])
+  ])//new page is opened
   
-  const text = await nPage.locator('.red').textContent();
-  console.log(text)
-
-});
-
-
-test('Goto Child window', async ({ browser }) => {
-
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  await page.goto('https://rahulshettyacademy.com/loginpagePractise/');
-
-  const docuLink = page.locator(".blinkingText").first();
-
-  const [nPage] = await Promise.all
-  ([
-  context.waitForEvent('page'), //waiting if the new page is available, no await so it will run at the same time 
-  docuLink.click(), // will open new link
-  ])
-  
-  const text = await nPage.locator('.red').textContent();
-  console.log(text)
-
+  const  text = await newPage.locator(".red").textContent();
+    const arrayText = text.split("@")
+    const domain =  arrayText[1].split(" ")[0]
+    //console.log(domain);
+    await page.locator("#username").fill(domain);
+    console.log(await page.locator("#username").inputValue());
 });
